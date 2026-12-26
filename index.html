@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Ngày hiến máu</title>
-<meta name="claude:search" content="App cho cộng tác viên quản lý ngày hiến máu: tìm người đăng ký, đối chiếu và cấp số phiếu ở bàn check-in, ghi kết quả ở bàn check-out, xem số liệu tổng quan. Giao diện điện thoại, nền trắng, đầu trang đỏ.">
+<meta name="claude:search" content="App cho cộng tác viên quản lý ngày hiến máu: tìm người đăng ký, đối chiếu và cấp số phiếu ở bàn check-in, ghi kết quả ở bàn check-out, xem số liệu tổng quan. Giao diện điện thoại, nền trắng, đầu trang đỏ có logo trung tâm.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="robots" content="noindex">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
 <meta name="theme-color" content="#a8121f">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <style>
@@ -30,15 +32,16 @@ input:not([type=checkbox]),select,textarea{width:100%;min-height:48px;border:1px
 <body>
 <style>
 header{background:var(--do);color:#fff}header .khung{display:flex;gap:12px;align-items:center;padding-block:12px}
-header h1{font-size:17px;line-height:1.3;flex:1}header button{background:#fff2;border-color:#fff5;font-size:14px}
+header img{flex:none}header h1{font-size:17px;line-height:1.3;flex:1}header button{background:#fff2;border-color:#fff5;font-size:14px}
 #thu{background:var(--luu);padding:8px 16px;text-align:center;font-size:14px}
-#vao form{display:grid;gap:14px;max-width:420px;margin:8vh auto 0}
+#vao form{display:grid;gap:14px;max-width:420px;margin:3vh auto 0}
 label{display:grid;gap:4px;font-weight:600;font-size:14px}
 </style>
 <div id="thu" hidden>Bản dùng thử với dữ liệu giả. PIN: 123456. Tải lại trang là về ban đầu.</div>
-<header><div class="khung"><h1 id="ct">Ngày hiến máu</h1><button id="moi" hidden>Làm mới</button></div></header>
+<header><div class="khung"><img src="logo.png" alt="Trung tâm Công tác xã hội Thanh niên TP.HCM" width="48" height="48"><h1 id="ct">Ngày hiến máu</h1><button id="moi" hidden>Làm mới</button></div></header>
 
 <main id="vao" class="khung" hidden><form id="fvao">
+<img src="logo.png" alt="" width="112" height="112" style="justify-self:center">
 <h2>Đăng nhập bàn trực</h2>
 <label>Tên của bạn<input id="vten" autocomplete="name" maxlength="40" required></label>
 <label>Mã PIN<input id="vpin" type="password" inputmode="numeric" autocomplete="off" required></label>
