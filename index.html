@@ -43,8 +43,8 @@ label{display:grid;gap:4px;font-weight:600;font-size:14px}
 <main id="vao" class="khung" hidden><form id="fvao">
 <img src="logo.png" alt="" width="112" height="112" style="justify-self:center">
 <h2>Đăng nhập bàn trực</h2>
-<label>Tên của bạn<input id="vten" autocomplete="name" maxlength="40" required></label>
-<label>Mã PIN<input id="vpin" type="password" inputmode="numeric" autocomplete="off" required></label>
+<label>Tên của bạn<input id="vten" name="ten-ban-truc" autocomplete="off" maxlength="40" required></label>
+<label>Mã PIN<input id="vpin" name="ma-ban-truc" type="text" style="-webkit-text-security:disc" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="none" data-1p-ignore data-lpignore="true" required></label>
 <p class="loi" id="vloi" role="alert"></p>
 <button class="chinh">Vào app</button>
 <p class="mo">Tên của bạn được ghi kèm mỗi lượt check-in, check-out.</p>
