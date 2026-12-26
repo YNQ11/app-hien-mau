@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Ngày hiến máu</title>
+<meta name="claude:search" content="App cho cộng tác viên quản lý ngày hiến máu: tìm người đăng ký, đối chiếu và cấp số phiếu ở bàn check-in, ghi kết quả ở bàn check-out, xem số liệu tổng quan. Giao diện điện thoại, nền trắng, đầu trang đỏ.">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#a8121f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1213);--ink:light-dark(#241314,#f7eeee);--mo:light-dark(#6d5557,#c3adae);--ke:light-dark(#e6d9da,#453234);--o:light-dark(#faf4f4,#271b1c);--do:#a8121f;--dochu:light-dark(#a8121f,#ff9a9f);--xanh:light-dark(#0b6b57,#6fd3b8);--luu:light-dark(#fff0cf,#46350e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:24px;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+button{touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer;min-height:44px;border:1px solid var(--ke);border-radius:10px;background:var(--bg);padding:8px 14px;font-weight:600}
+button:active{transform:scale(.98)}button:disabled{opacity:.55}
+button.chinh{background:var(--do);border-color:var(--do);color:#fff;width:100%;min-height:54px;font-size:17px}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:48px;border:1px solid var(--ke);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px}
+:focus-visible{outline:3px solid var(--dochu);outline-offset:2px}
+[hidden]{display:none!important}
+.mo{color:var(--mo);font-size:14px}.khung{max-width:720px;margin:auto;padding:16px}
+.loi{color:var(--dochu);font-weight:600}.loi:empty{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--do);color:#fff}header .khung{display:flex;gap:12px;align-items:center;padding-block:12px}
+header h1{font-size:17px;line-height:1.3;flex:1}header button{background:#fff2;border-color:#fff5;font-size:14px}
+#thu{background:var(--luu);padding:8px 16px;text-align:center;font-size:14px}
+#vao form{display:grid;gap:14px;max-width:420px;margin:8vh auto 0}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+</style>
+<div id="thu" hidden>Bản dùng thử với dữ liệu giả. PIN: 123456. Tải lại trang là về ban đầu.</div>
+<header><div class="khung"><h1 id="ct">Ngày hiến máu</h1><button id="moi" hidden>Làm mới</button></div></header>
+
+<main id="vao" class="khung" hidden><form id="fvao">
+<h2>Đăng nhập bàn trực</h2>
+<label>Tên của bạn<input id="vten" autocomplete="name" maxlength="40" required></label>
+<label>Mã PIN<input id="vpin" type="password" inputmode="numeric" autocomplete="off" required></label>
+<p class="loi" id="vloi" role="alert"></p>
+<button class="chinh">Vào app</button>
+<p class="mo">Tên của bạn được ghi kèm mỗi lượt check-in, check-out.</p>
+</form></main>
+
+<style>
+#app{padding-bottom:110px}
+.dau{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.hai{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0}
+ul{list-style:none;margin:0;padding:0}
+#ds button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ke);border-radius:0;padding:12px 2px;font-weight:400}
+#ds b{font-size:17px;overflow-wrap:anywhere}#ds .mo{overflow-wrap:anywhere}
+.so{font-weight:700;font-size:20px;color:var(--dochu);font-variant-numeric:tabular-nums}
+.xong{color:var(--xanh);font-weight:600;font-size:14px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--ke);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom,0px);z-index:2}
+nav button{border:0;border-radius:0;min-height:60px;border-top:3px solid transparent;color:var(--mo)}
+nav button[aria-current=page]{color:var(--dochu);border-color:var(--dochu)}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--ke);border-block:1px solid var(--ke);margin:14px 0 24px}
+.kpi div{background:var(--bg);padding:14px 8px}.kpi strong{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.thanh{display:grid;grid-template-columns:128px 1fr 64px;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.thanh i{display:block;height:14px;background:var(--o);border-radius:4px;overflow:hidden}.thanh i i{background:var(--do)}
+.thanh span:last-child{text-align:right}h3{margin:26px 0 8px;font-size:17px}
+</style>
+<main id="app" class="khung" hidden>
+<div class="dau"><h2 id="td">Check-in</h2><span class="mo" id="dem"></span></div>
+<section id="tim">
+<input id="q" type="search" autocomplete="off" autocorrect="off" enterkeyhint="search" aria-label="Tìm người">
+<div class="hai" id="nut"><button id="giup">Đăng ký giúp</button><button id="mform">Mã QR form BTC</button></div>
+<ul id="ds"></ul><p class="mo" id="con" style="padding:14px 0"></p>
+</section>
+<section id="tq" hidden></section>
+</main>
+<nav id="nav" hidden><button data-t="in">Check-in</button><button data-t="out">Check-out</button><button data-t="tq">Tổng quan</button></nav>
+
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:720px;max-height:94vh;max-height:94dvh;background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#1a0506a6}
+dialog form,.o{display:grid;gap:14px;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.dong{display:flex;gap:12px;align-items:start}.dong>:first-child{flex:1}
+.nhac{background:var(--luu);border-radius:10px;padding:10px 14px;font-size:15px}.nhac p+p{margin-top:6px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;background:var(--o);border-radius:10px;padding:12px 14px;font-size:15px}
+dt{color:var(--mo)}dd{margin:0;overflow-wrap:anywhere;font-weight:500}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:600;font-size:14px;padding:0;margin-bottom:6px}
+.chon{display:flex;flex-wrap:wrap;gap:8px}.chon label{position:relative;display:block;font-size:16px;flex:1 1 auto}
+.chon input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;min-height:0;cursor:pointer}
+.chon span{display:grid;place-items:center;min-height:48px;padding:6px 14px;border:1px solid var(--ke);border-radius:10px;text-align:center}
+.chon input:checked+span{background:var(--do);border-color:var(--do);color:#fff}.chon input:focus-visible+span{outline:3px solid var(--dochu);outline-offset:2px}
+.tick{display:flex;align-items:center;gap:12px;font-size:16px;min-height:48px}.tick input{width:26px;height:26px;accent-color:var(--do);flex:none}
+.capso{text-align:center;padding-block:32px}.capso strong{font-size:min(38vw,170px);line-height:1;color:var(--dochu);font-variant-numeric:tabular-nums}
+.qr{background:#fff;padding:12px;width:min(100%,300px);margin:auto}.qr svg{display:block;width:100%;height:auto}
+#bao{position:fixed;inset:auto 16px 84px;max-width:560px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;z-index:5}
+</style>
+<dialog id="hop" aria-label="Chi tiết"></dialog>
+<div id="bao" role="status" hidden></div>
+
+<script src="cau-hinh.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const API = (window.CAU_HINH || {}).API || '', THU = !API;
+const e = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
+const bd = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
+const so3 = n => String(n).padStart(3, '0'), gio = s => String(s || '').slice(11, 16);
+const VAO = 'Đã check-in', RA = 'Đã check-out', DA = 'Đã hiến', KHONG = 'Không hiến được';
+const luu = { doc() { try { return JSON.parse(localStorage.getItem('hienmau-phien')) } catch { return null } }, ghi(x) { try { x ? localStorage.setItem('hienmau-phien', JSON.stringify(x)) : localStorage.removeItem('hienmau-phien') } catch {} } };
+let phien = THU ? null : luu.doc(), D = null, tab = 'in', mayThu, dangTai = false, luotGhi = 0;
+
+/* ----- gọi máy chủ ----- */
+async function goi(viec, d) {
+  let r;
+  if (THU) { mayThu ??= taoMayThu(); r = (await mayThu)(viec, phien?.the, d); }
+  else {
+    const ngat = new AbortController(), t = setTimeout(() => ngat.abort(), 45000);
+    try {
+      const x = await fetch(API, { method: 'POST', body: JSON.stringify({ viec, the: phien?.the, d }), signal: ngat.signal });
+      r = await x.json();
+    } catch { throw Object.assign(new Error('Không kết nối được máy chủ. Kiểm tra mạng rồi bấm lại, app sẽ không cấp trùng số.'), { ma: 'MANG' }); }
+    finally { clearTimeout(t); }
+  }
+  if (r.ok) return r.data;
+  if (r.ma === 'DANGNHAP') { thoat(); $('vloi').textContent = r.loi; }
+  throw Object.assign(new Error(r.loi), { ma: r.ma });
+}
+
+function thoat() { phien = null; D = null; luu.ghi(null); if ($('hop').open) $('hop').close(); man(); }
+function man() {
+  $('vao').hidden = !!phien; for (const i of ['app', 'nav', 'moi']) $(i).hidden = !phien;
+}
+let hen; function bao(s) { $('bao').textContent = s; $('bao').hidden = false; clearTimeout(hen); hen = setTimeout(() => $('bao').hidden = true, 4500); }
+
+async function tai(moi) {
+  if (dangTai || !phien) return; dangTai = true; const luot = luotGhi;
+  if (moi) $('moi').disabled = true;
+  try {
+    const x = await goi('danhSach', { moi });
+    if (luot === luotGhi) { D = x; $('ct').textContent = D.ct || 'Ngày hiến máu'; ve(); }
+    if (moi) bao('Đã cập nhật danh sách lúc ' + gio(x.luc) + '.');
+  } catch (x) { if (phien) { if (moi || !D) bao(x.message); if (!D) $('con').textContent = 'Chưa tải được danh sách. Bấm "Làm mới" để thử lại.'; } }
+  dangTai = false; $('moi').disabled = false;
+}
+/* ghi kết quả vừa lưu vào danh sách đang có, khỏi chờ tải lại */
+function ghep(r) { luotGhi++; const i = D.ds.findIndex(x => x.k === r.k); i < 0 ? D.ds.push(r) : D.ds[i] = r; ve(); }
+
+/* ----- danh sách ----- */
+function ve() {
+  document.querySelectorAll('nav button').forEach(b => b.dataset.t === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  $('td').textContent = { in: 'Check-in', out: 'Check-out', tq: 'Tổng quan' }[tab];
+  $('tim').hidden = tab === 'tq'; $('tq').hidden = tab !== 'tq'; $('nut').hidden = tab !== 'in';
+  $('q').placeholder = tab === 'in' ? 'Tìm tên, email, đơn vị' : 'Gõ số phiếu hoặc tên';
+  if (!D) { $('con').textContent = 'Đang tải danh sách…'; $('ds').innerHTML = ''; return; }
+  if (tab === 'tq') return veTq();
+  const q = bd($('q').value), tu = q.split(' ').filter(Boolean), laSo = /^\d{1,4}$/.test(q);
+  let l = D.ds.filter(x => tab === 'in' ? q || !x.so : x.so && (q || x.tt === VAO));
+  if (laSo && tab === 'out') l = l.filter(x => +x.so === +q);
+  else if (q) l = l.filter(x => { const s = bd([x.ten, x.em, x.dv, x.ns].join(' ')); return tu.every(t => s.includes(t)); });
+  l.sort((a, b) => tab === 'in' ? (!!a.so - !!b.so) || tenCuoi(a.ten).localeCompare(tenCuoi(b.ten), 'vi') : (a.tt === RA) - (b.tt === RA) || a.so - b.so);
+  const chua = D.ds.filter(x => !x.so).length, dang = D.ds.filter(x => x.tt === VAO).length;
+  $('dem').textContent = tab === 'in' ? chua + ' lượt chưa đến' : dang + ' người chưa check-out';
+  $('ds').innerHTML = l.slice(0, 60).map(x => `<li><button data-k="${e(x.k)}"><b>${e(x.ten)}</b>${x.so ? `<span class="so">${so3(x.so)}</span>` : `<span class="mo">${e(x.ns)}</span>`}<span class="mo">${e(x.dv || x.em)}</span>${x.tt === RA ? '<span class="xong">Đã xong</span>' : x.so ? '<span class="mo">Đang hiến</span>' : ''}</button></li>`).join('');
+  $('con').textContent = l.length > 60 ? `Đang hiện 60 trong ${l.length} lượt. Gõ tên để tìm nhanh hơn.` : l.length ? '' : tab === 'in' ? (q ? 'Không tìm thấy. Hãy thử tên hoặc email khác, bấm "Làm mới" nếu họ vừa điền form, hoặc đăng ký giúp họ.' : 'Mọi người trong danh sách đã check-in.') : q ? 'Không có số phiếu hoặc tên này trong những người đã check-in.' : 'Chưa có ai chờ check-out.';
+}
+const tenCuoi = t => { const a = String(t).trim().split(' '); return a.at(-1) + ' ' + a.join(' '); };
+
+function veTq() {
+  const c = f => D.ds.filter(f).length, vao = c(x => x.so), da = c(x => x.kq === DA), kh = c(x => x.kq === KHONG);
+  const ml = D.ds.reduce((t, x) => t + (x.kq === DA ? +x.ml || 0 : 0), 0);
+  const thanh = (n, a, b) => `<div class="thanh"><span>${e(n)}</span><i><i style="width:${b ? a / b * 100 : 0}%"></i></i><span>${a}/${b}</span></div>`;
+  const nhom = f => [...new Set(D.ds.map(f).filter(Boolean))].sort();
+  $('dem').textContent = 'Cập nhật ' + gio(D.luc);
+  const nm = nhom(x => x.kq === DA && x.nmx);
+  $('tq').innerHTML = `<div class="kpi">${[[da, 'người đã hiến'], [ml.toLocaleString('vi'), 'ml máu tiếp nhận'], [vao, 'đã check-in'], [vao - da - kh, 'chưa check-out'], [kh, 'không hiến được'], [D.ds.length - vao, 'lượt đăng ký chưa đến'], [c(x => x.qua === 'Có'), 'phần quà đã phát'], [c(x => x.giay === 'Có'), 'giấy hiến máu đã phát']].map(([a, b]) => `<div><strong>${a}</strong><span class="mo">${b}</span></div>`).join('')}</div>
+<h3>Đã đến theo khung giờ đăng ký</h3>${nhom(x => x.kg).map(g => thanh(g.replace(/^Từ /, '').replace(' đến ', '–'), c(x => x.kg === g && x.so), c(x => x.kg === g))).join('') || '<p class="mo">Chưa có dữ liệu.</p>'}
+<h3>Nhóm máu đã tiếp nhận</h3>${nm.map(g => thanh(g, c(x => x.kq === DA && x.nmx === g), da)).join('') || '<p class="mo">Chưa có ai hiến xong.</p>'}
+<h3>Bàn trực</h3><p>Đang đăng nhập: <b>${e(phien.ten)}</b></p><p class="mo" style="margin:4px 0 12px">Danh sách đầy đủ, gồm số CCCD, nằm trong Google Sheet của BTC.</p><button id="thoat">Đăng xuất</button>`;
+  $('thoat').onclick = thoat;
+}
+
+/* ----- lưu ý khi đối chiếu ----- */
+const ngay = s => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s).trim()); if (!m) return null; const d = new Date(+m[3], m[2] - 1, +m[1]); return d.getDate() === +m[1] && d.getMonth() === m[2] - 1 ? d : null; };
+function nhac(x) {
+  const r = [], n = ngay(x.ns), nay = new Date();
+  if (n) {
+    let t = nay.getFullYear() - n.getFullYear(); if (nay < new Date(nay.getFullYear(), n.getMonth(), n.getDate())) t--;
+    if (t < 10) r.push('Ngày sinh có vẻ bị nhập sai. Sửa theo giấy tờ.');
+    else if (t < 18) r.push(`Mới ${t} tuổi. Quy định hiến máu là từ đủ 18 tuổi.`);
+    else if (t > 60) r.push(`${t} tuổi. Quy định hiến máu là đến 60 tuổi.`);
+  } else if (x.ns) r.push('Ngày sinh chưa đúng dạng ngày/tháng/năm.');
+  const kg = parseFloat((String(x.cn).match(/\d+([.,]\d+)?/) || [''])[0].replace(',', '.')), min = x.gt === 'Nam' ? 45 : 42;
+  if (kg && kg < min) r.push(`Khai ${kg} kg, dưới mức ${min} kg. Báo bàn khám kiểm tra.`);
+  const g = ngay(x.gn);
+  if (g) { const c = Math.floor((nay - g) / 864e5); if (c < 0) r.push('Ngày hiến gần nhất nằm trong tương lai. Hỏi lại.'); else if (c < 84) r.push(`Lần hiến gần nhất cách đây ${c} ngày, chưa đủ 12 tuần. Báo bàn khám kiểm tra.`); }
+  if (x.cccd && /^\d{12}$/.test(x.cccd) && n) {
+    const m = +x.cccd[3], nam = 1900 + (m >> 1) * 100 + +x.cccd.slice(4, 6);
+    if (nam !== n.getFullYear()) r.push(`Số CCCD ứng với năm sinh ${nam}, khác ngày sinh đang ghi.`);
+    if (x.gt && (m % 2 ? 'Nữ' : 'Nam') !== x.gt) r.push('Số CCCD không khớp giới tính đang ghi.');
+  }
+  if (x.ns && D.ds.some(y => y.k !== x.k && bd(y.ten) === bd(x.ten) && y.ns === x.ns)) {
+    const y = D.ds.find(y => y.k !== x.k && y.so && bd(y.ten) === bd(x.ten) && y.ns === x.ns);
+    r.push(y ? `Trùng tên và ngày sinh với số phiếu ${so3(y.so)} đã check-in.` : x.k ? 'Người này đăng ký nhiều lần. Chỉ check-in một lượt.' : 'Người này đã có trong danh sách đăng ký. Đóng lại và tìm tên để check-in.');
+  }
+  return r;
+}
+
+/* ----- hộp thoại ----- */
+let sachHop = true;
+function mo(html, giu) { $('hop').innerHTML = html; if (!$('hop').open) $('hop').showModal(); $('hop').scrollTop = 0; sachHop = !giu; const d = $('hop').querySelector('[data-dong]'); if (d) d.onclick = () => $('hop').close(); }
+const dauHop = (t, p) => `<div class="dong"><div><h2>${t}</h2>${p ? `<p class="mo">${p}</p>` : ''}</div><button type="button" data-dong>Đóng</button></div>`;
+const chon = (n, t, ds, v) => `<fieldset><legend>${t}</legend><div class="chon">${ds.map(x => { const [a, b] = Array.isArray(x) ? x : [x, x]; return `<label><input type="radio" name="${n}" value="${e(a)}" ${String(a) === String(v) ? 'checked' : ''}><span>${e(b)}</span></label>`; }).join('')}</div></fieldset>`;
+const bang = o => `<dl>${o.filter(x => x[1]).map(([a, b]) => `<dt>${a}</dt><dd>${e(b)}</dd>`).join('')}</dl>`;
+
+function moVao(x) {
+  const m = !x; x ??= { ten: /\d|@/.test($('q').value) ? '' : $('q').value.trim(), ns: '', gt: '', dv: '', cn: '' };
+  mo(`<form id="f" autocomplete="off">${dauHop(m ? 'Đăng ký giúp' : 'Đối chiếu giấy tờ', m ? 'Lưu xong là check-in luôn, không cần điền form BTC.' : 'So với giấy tờ thật, sai chỗ nào sửa ngay chỗ đó.')}
+<div class="nhac" id="nhac" hidden></div>
+<label>Họ và tên<input name="ten" value="${e(x.ten)}" maxlength="80"></label>
+<label>Ngày sinh<input name="ns" value="${e(x.ns)}" inputmode="numeric" placeholder="ngày/tháng/năm" maxlength="10"></label>
+${chon('gt', 'Giới tính', ['Nam', 'Nữ'], x.gt)}
+<label>Số CCCD (12 số)<input name="cccd" inputmode="numeric" maxlength="20" autocorrect="off"></label>
+<label class="tick"><input type="checkbox" name="khac">Dùng giấy tờ khác, không phải CCCD</label>
+<label>Đơn vị công tác, học tập<input name="dv" value="${e(x.dv)}" maxlength="160"></label>
+<label>Cân nặng<input name="cn" value="${e(x.cn)}" maxlength="12"></label>
+${m ? `<label>Email (nếu có)<input name="em" type="email" autocapitalize="none" maxlength="100"></label>
+${chon('sl', 'Đã hiến máu mấy lần?', [['CHƯA', 'Chưa'], ['01 LẦN', '1'], ['02 LẦN', '2'], ['03 LẦN', '3'], ['04 LẦN', '4'], ['05 LẦN', '5'], ['TRÊN 05 LẦN', 'Trên 5']], '')}
+<label>Lần hiến gần nhất<input name="gn" placeholder="Để trống nếu chưa hiến" maxlength="80"></label>
+${chon('nm', 'Nhóm máu', ['O', 'A', 'B', 'AB', ['CHƯA BIẾT', 'Chưa biết']], 'CHƯA BIẾT')}` : bang([['Email', x.em], ['Khung giờ', x.kg], ['Đã hiến', x.sl], ['Gần nhất', x.gn], ['Nhóm máu', x.nm]])}
+<p class="loi" id="loi" role="alert"></p><button class="chinh">${m ? 'Đăng ký và cấp số phiếu' : 'Thông tin đúng, cấp số phiếu'}</button></form>`, true);
+  const f = $('f'); let chac = false;
+  const lay = () => { const o = Object.fromEntries(new FormData(f)); o.gt ??= ''; o.khac = f.khac.checked; o.cccd = o.cccd.replace(/\s/g, ''); return o; };
+  const xem = () => { const r = nhac({ ...x, ...lay() }); $('nhac').hidden = !r.length; $('nhac').innerHTML = r.map(t => `<p>${e(t)}</p>`).join(''); };
+  f.oninput = ev => {
+    chac = false;
+    if (ev.target.name === 'khac') { f.cccd.inputMode = f.khac.checked ? 'text' : 'numeric'; }
+    if (ev.target.name === 'ns' && ev.inputType !== 'deleteContentBackward' && /^\d{2}$|^\d{2}\/\d{2}$/.test(f.ns.value)) f.ns.value += '/';
+    xem();
+  };
+  xem();
+  f.onsubmit = ev => {
+    ev.preventDefault(); const o = lay();
+    if (!o.gt) return $('loi').textContent = 'Chọn giới tính.';
+    guiDi(f, 'checkin', { ...o, k: x.k, chacChan: chac }, r => {
+      $('q').value = '';
+      mo(`<div class="o capso"><p>Ghi số này lên phiếu của</p><h2>${e(r.ten)}</h2><strong>${so3(r.so)}</strong><p>Mời sang bàn khám sức khỏe.</p><button class="chinh" data-dong>Người tiếp theo</button></div>`);
+    }, er => { if (er.ma === 'GIONG') chac = true; });
+  };
+}
+
+async function guiDi(f, viec, d, xong, hong) {
+  const n = f.querySelector('.chinh'), chu = n.textContent; n.disabled = true; n.textContent = 'Đang lưu…'; $('loi').textContent = '';
+  try { const r = await goi(viec, d); ghep(r); xong(r); }
+  catch (x) { if (!phien) return; hong?.(x); $('loi').textContent = x.message; n.disabled = false; n.textContent = chu; $('loi').scrollIntoView({ block: 'center' }); if (x.ma === 'TRUNG') tai(true); }
+}
+
+const LYDO = ['Huyết áp không đạt', 'Huyết sắc tố thấp', 'Không đủ cân nặng', 'Chưa đủ 12 tuần', 'Bác sĩ hoãn', 'Tự rút, về trước'];
+function moRa(x) {
+  const sua = x.tt === RA, [nh, rh] = (x.nmx || '').startsWith('Chưa') ? [x.nmx, ''] : (x.nmx || '').split(' ');
+  const ldk = x.ld && !LYDO.includes(x.ld);
+  mo(`<form id="f" autocomplete="off">${dauHop(`<span class="so" style="font-size:30px">${so3(x.so)}</span> ${e(x.ten)}`, sua ? `Đã check-out lúc ${gio(x.coLuc)}, ${e(x.coBoi)} ghi. Lưu lại để sửa.` : `Check-in lúc ${gio(x.ciLuc)}, ${e(x.ciBoi)} ghi`)}
+${bang([['Ngày sinh', x.ns], ['CCCD', x.cc4 && '…' + x.cc4], ['Đơn vị', x.dv], ['Nhóm máu khai', x.nm]])}
+${chon('kq', 'Kết quả', [DA, KHONG], x.kq)}
+<div id="kda" class="o" style="padding:0">${chon('ml', 'Lượng máu', [[250, '250 ml'], [350, '350 ml'], [450, '450 ml'], ['khac', 'Khác']], x.ml ? ([250, 350, 450].includes(+x.ml) ? +x.ml : 'khac') : '')}
+<label id="kml">Số ml<input name="mlk" inputmode="numeric" maxlength="3" value="${e(x.ml)}"></label>
+${chon('nh', 'Nhóm máu ghi trên giấy', ['O', 'A', 'B', 'AB', ['Chưa có kết quả', 'Chưa có']], nh)}
+<div id="krh">${chon('rh', 'Rh', [['', 'Không ghi'], ['Rh+', 'Rh+'], ['Rh-', 'Rh−']], rh || '')}</div></div>
+<div id="kkh" class="o" style="padding:0">${chon('ld', 'Lý do', [...LYDO, ['khac', 'Khác']], ldk ? 'khac' : x.ld)}
+<label id="kld">Lý do khác<input name="ldk" maxlength="200" value="${e(ldk ? x.ld : '')}"></label></div>
+<div><label class="tick"><input type="checkbox" name="qua" ${x.qua === 'Có' ? 'checked' : ''}>Đã nhận quà</label>
+<label class="tick" id="kgiay"><input type="checkbox" name="giay" ${x.giay === 'Có' ? 'checked' : ''}>Đã nhận giấy hiến máu</label></div>
+<label>Ghi chú<input name="gc" maxlength="300" value="${e(x.gc)}"></label>
+<p class="loi" id="loi" role="alert"></p><button class="chinh">${sua ? 'Lưu thay đổi' : 'Lưu và check-out'}</button>
+${sua ? '' : '<button type="button" id="huy">Check-in nhầm, hủy số này</button>'}</form>`, true);
+  const f = $('f'), hien = () => {
+    const k = f.kq.value; $('kda').hidden = k !== DA; $('kkh').hidden = k !== KHONG; $('kgiay').hidden = k === KHONG;
+    $('kml').hidden = f.ml.value !== 'khac'; $('kld').hidden = f.ld.value !== 'khac'; $('krh').hidden = !/^(O|A|B|AB)$/.test(f.nh.value);
+  };
+  f.oninput = hien; hien();
+  f.onsubmit = ev => {
+    ev.preventDefault();
+    const nh = f.nh.value, d = { so: x.so, sua, kq: f.kq.value, ml: +(f.ml.value === 'khac' ? f.mlk.value : f.ml.value), nmx: nh.length < 3 && nh && f.rh.value ? nh + ' ' + f.rh.value : nh, ld: f.ld.value === 'khac' ? f.ldk.value : f.ld.value, qua: f.qua.checked, giay: f.giay.checked, gc: f.gc.value };
+    guiDi(f, 'checkout', d, r => { $('hop').close(); $('q').value = ''; ve(); bao(`Đã lưu số ${so3(r.so)}, ${r.ten}.`); });
+  };
+  if ($('huy')) $('huy').onclick = async () => {
+    const b = $('huy'); if (!b.dataset.c) { b.dataset.c = 1; b.textContent = `Bấm lần nữa để hủy số ${so3(x.so)}`; return; }
+    b.disabled = true;
+    try { await goi('huy', { so: x.so }); luotGhi++; D.ds = D.ds.filter(y => y.k !== x.k); $('hop').close(); ve(); bao(`Đã hủy số ${so3(x.so)}. Số này không cấp lại.`); tai(true); }
+    catch (er) { if (phien) { $('loi').textContent = er.message; b.disabled = false; } }
+  };
+}
+
+function moForm() {
+  const u = /^https:\/\//.test(D?.form || '') ? D.form : '';
+  mo(`<div class="o">${dauHop('Form đăng ký của BTC', u ? 'Cho người hiến máu quét mã bằng điện thoại của họ. Điền xong, bấm "Làm mới" rồi tìm tên.' : '')}<div class="qr" id="qr" hidden></div>${u ? `<a href="${e(u)}" target="_blank" rel="noopener" style="overflow-wrap:anywhere;color:var(--dochu)">${e(u)}</a>` : '<p>Chưa có link form. BTC dán link vào tab "Cài đặt" của Google Sheet dữ liệu.</p>'}</div>`);
+  if (!u) return;
+  const ve = () => { if (!$('qr')) return; const q = qrcode(0, 'M'); q.addData(u); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); $('qr').hidden = false; };
+  if (window.qrcode) return ve();
+  const s = document.createElement('script'); s.src = 'qrcode.js'; s.onload = ve; document.head.append(s);
+}
+
+/* ----- sự kiện ----- */
+$('fvao').onsubmit = async ev => {
+  ev.preventDefault(); const b = ev.target.querySelector('button'); b.disabled = true; b.textContent = 'Đang vào…'; $('vloi').textContent = '';
+  try { phien = await goi('dangNhap', { ten: $('vten').value, pin: $('vpin').value }); if (!THU) luu.ghi(phien); $('vpin').value = ''; man(); ve(); tai(); }
+  catch (x) { $('vloi').textContent = x.message; }
+  b.disabled = false; b.textContent = 'Vào app';
+};
+$('nav').onclick = ev => { const t = ev.target.dataset.t; if (t) { tab = t; $('q').value = ''; ve(); scrollTo(0, 0); } };
+$('q').oninput = ve; $('moi').onclick = () => tai(true); $('giup').onclick = () => moVao(); $('mform').onclick = moForm;
+$('ds').onclick = ev => { const k = ev.target.closest('button')?.dataset.k, x = k && D.ds.find(y => y.k === k); if (x) x.so ? moRa(x) : moVao(x); };
+$('hop').onclick = ev => { if (ev.target === $('hop') && sachHop) $('hop').close(); };
+setInterval(() => { if (!document.hidden) tai(); }, 25000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tai(); });
+
+function taoMayThu() {
+  return new Promise((ok, hong) => { if (window.MAY_THU) return ok(window.MAY_THU()); const s = document.createElement('script'); s.src = 'dung-thu.js'; s.onload = () => ok(window.MAY_THU()); s.onerror = hong; document.head.append(s); });
+}
+$('thu').hidden = !THU; man(); if (phien) { ve(); tai(); }
+}
+</script>
+</body>
+</html>
