@@ -288,7 +288,7 @@ ${sua ? '' : '<button type="button" id="huy">Check-in nhầm, hủy số này</b
   if ($('huy')) $('huy').onclick = async () => {
     const b = $('huy'); if (!b.dataset.c) { b.dataset.c = 1; b.textContent = `Bấm lần nữa để hủy số ${so3(x.so)}`; return; }
     b.disabled = true;
-    try { await goi('huy', { so: x.so }); luotGhi++; D.ds = D.ds.filter(y => y.k !== x.k); $('hop').close(); ve(); bao(`Đã hủy số ${so3(x.so)}. Số này không cấp lại.`); tai(true); }
+    try { await goi('huy', { so: x.so }); luotGhi++; D.ds = D.ds.filter(y => y.k !== x.k); $('hop').close(); ve(); bao(`Đã hủy số ${so3(x.so)}. Số này không cấp lại.`); tai(); }
     catch (er) { if (phien) { $('loi').textContent = er.message; b.disabled = false; } }
   };
 }
