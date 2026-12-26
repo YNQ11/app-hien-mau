@@ -59,6 +59,24 @@ function caiDat() {
   console.log('Đọc được ' + soNguoi + ' lượt đăng ký từ sheet của BTC.');
 }
 
+/**
+ * Chạy MỘT LẦN sau khi tập dượt, trước giờ mở cửa: cất dữ liệu thử sang tab "Lưu ...",
+ * làm trống hai tab chính và cấp số lại từ 001. Không chạy trong ngày hiến máu.
+ */
+function xoaDuLieuThu() {
+  voiKhoa_(() => {
+    const ss = moDuLieu_(), luc = Utilities.formatDate(new Date(), MUI_GIO, 'dd-MM HH.mm.ss');
+    ['Hiến máu', 'Nhật ký'].forEach(t => {
+      const s = ss.getSheetByName(t);
+      if (s.getLastRow() < 2) return;
+      s.copyTo(ss).setName('Lưu ' + t + ' ' + luc);
+      s.getRange(2, 1, s.getLastRow() - 1, s.getLastColumn()).clearContent();
+    });
+    PropertiesService.getScriptProperties().setProperty('SO_CUOI', '0');
+  });
+  console.log('Đã cất dữ liệu thử. Số phiếu tiếp theo là 001.');
+}
+
 function maNgauNhien_() {
   const so = parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 10), 16);
   return String(100000 + (so % 900000));

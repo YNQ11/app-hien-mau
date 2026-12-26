@@ -19,6 +19,10 @@ App cho cộng tác viên (CTV) quản lý người hiến máu tại điểm hi
 
 Sửa `Code.gs` sau này thì phải vào **Quản lý các bản triển khai > Chỉnh sửa > Phiên bản mới** để URL giữ nguyên.
 
+## Trước ngày hiến máu
+
+Tập dượt xong, mở dự án Apps Script, chọn hàm `xoaDuLieuThu` rồi bấm **Chạy**. Dữ liệu thử được cất sang tab "Lưu…" và số phiếu cấp lại từ 001. Không chạy hàm này trong ngày hiến máu.
+
 ## Trong ngày hiến máu
 
 - **Check-in:** tìm tên, so giấy tờ, nhập CCCD, bấm cấp số, ghi số lên phiếu.
